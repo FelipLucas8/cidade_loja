@@ -16,6 +16,7 @@ Tudo sobre o sistema está nesta pasta. Comece pelo arquivo 01.
 | [10-marca.md](10-marca.md) | A marca (Selo CL): ícone da aba, foto de perfil, cores e como trocar |
 | [11-lojas-parceiras.md](11-lojas-parceiras.md) | Lojas parceiras: planos, comissão, retirada, repasse e nota fiscal |
 | [12-pagamento-asaas.md](12-pagamento-asaas.md) | Pix com confirmação automática pelo Asaas: como funciona, como ligar e o que ainda não foi testado |
+| [13-azure-teste-pix.md](13-azure-teste-pix.md) | Teste do Pix automático no Azure grátis (F1): passo a passo com URL https e webhook do Asaas |
 | [banco-de-dados/](banco-de-dados/) | Diagramas (`er.png`, `modulos.png`) e scripts SQL prontos |
 
 Para rodar no seu computador: dê dois cliques em `iniciar.bat` (pasta principal do projeto).

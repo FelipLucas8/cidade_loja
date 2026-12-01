@@ -1,5 +1,7 @@
 # Publicar no Azure (a parte que você faz)
 
+> **Só quer testar o Pix automático (Asaas) com uma URL https?** Use o guia mais curto [13-azure-teste-pix.md](13-azure-teste-pix.md) (plano grátis F1 e banco SQLite). Este aqui é o caminho completo, com Azure SQL.
+
 Este guia leva o site para a internet com **custo zero para demonstrar** e diz quando passar para um plano pago.
 Eu não tenho acesso à sua conta Azure, então estes passos são seus. Nada aqui foi testado numa conta real
 (veja [08-limites-conhecidos.md](08-limites-conhecidos.md)). Se algum passo falhar, copie a mensagem de erro e me envie.

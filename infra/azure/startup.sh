@@ -18,5 +18,20 @@ if [[ "${DATABASE_URL:-}" == mssql* ]] && ! odbcinst -q -d 2>/dev/null | grep -q
 fi
 
 mkdir -p "${MEDIA_DIR:-/home/data/fotos}"
+
+# Se o banco for SQLite (só para teste), cria a pasta dele. Use um caminho dentro de /home, que não se apaga ao reiniciar.
+# Exemplo de DATABASE_URL:  sqlite:////home/data/dever.db   (quatro barras: a última é a raiz do disco)
+if [[ "${DATABASE_URL:-}" == sqlite:////* ]]; then
+  mkdir -p "$(dirname "${DATABASE_URL#sqlite:///}")"
+fi
+
 python -m dever_api.cli migrate
-exec python -m uvicorn dever_api.main:app --host 0.0.0.0 --port "${PORT:-8000}"
+
+# Primeira vez, sem precisar de terminal: se estas duas variáveis existirem, cria a loja e o dono (não faz nada se já existir).
+# Depois do primeiro acesso, apague DEVER_ADMIN_PASSWORD das configurações do App Service.
+if [[ -n "${DEVER_ADMIN_EMAIL:-}" && -n "${DEVER_ADMIN_PASSWORD:-}" ]]; then
+  python -m dever_api.cli init --email "$DEVER_ADMIN_EMAIL" --name "${DEVER_ADMIN_NAME:-Dono}" --store "${DEVER_STORE_NAME:-Cidade Loja}"
+fi
+
+# A porta vem do App Service (WEBSITES_PORT). Sem ela, usa 8000.
+exec python -m uvicorn dever_api.main:app --host 0.0.0.0 --port "${WEBSITES_PORT:-${PORT:-8000}}"

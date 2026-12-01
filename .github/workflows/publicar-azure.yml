@@ -1,6 +1,8 @@
 # Publica a API e o site no Azure App Service. Roda SÓ quando você manda (aba Actions > Run workflow).
 # Antes: crie os dois App Services (veja docs/04-publicar-no-azure.md) e cadastre os segredos/variáveis no GitHub:
 #   Segredos:  AZURE_API_PUBLISH_PROFILE, AZURE_LOJA_PUBLISH_PROFILE   (baixados no portal: Get publish profile)
+#   (Se o deploy der erro de autenticação: no portal, App Service > Configuration > General settings,
+#    ligue "SCM Basic Auth Publishing Credentials" e salve. Contas novas vêm com isso desligado.)
 #   Variáveis: AZURE_API_APP (nome do App Service da API), AZURE_LOJA_APP (nome do App Service do site),
 #              API_URL (ex.: https://dever-api.azurewebsites.net)  <- o site "grava" este endereço ao ser construído
 name: Publicar no Azure
@@ -33,6 +35,13 @@ jobs:
           app-name: ${{ vars.AZURE_API_APP }}
           publish-profile: ${{ secrets.AZURE_API_PUBLISH_PROFILE }}
           package: pacote-api
+      - name: Confere se a API respondeu (o plano grátis demora a acordar)
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS "${{ vars.API_URL }}/api/v1/health"; then echo; echo "API no ar."; exit 0; fi
+            echo "Tentativa $i: ainda não respondeu..."; sleep 15
+          done
+          echo "A API não respondeu. Veja Log stream no portal do Azure."; exit 1
 
   loja:
     needs: testes
