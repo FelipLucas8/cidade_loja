@@ -1,0 +1,14 @@
+fastapi>=0.115
+uvicorn>=0.32
+SQLAlchemy>=2.0.36,<2.1
+alembic>=1.14
+pydantic>=2.9
+python-multipart>=0.0.12
+itsdangerous>=2.2
+pillow>=11.0
+segno>=1.6
+# SQL Server / Azure SQL: precisa também do "ODBC Driver 18 for SQL Server" instalado no computador
+pyodbc>=5.1
+# PostgreSQL (quando migrar)
+psycopg[binary]>=3.2
+openpyxl==3.1.5

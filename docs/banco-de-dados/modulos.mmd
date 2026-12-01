@@ -1,0 +1,55 @@
+flowchart TB
+  subgraph LOJAS["Lojas e pessoas (merchants)"]
+    direction LR
+    M[merchants<br/>a loja] --- P[merchant_profiles] 
+    M --- HS[hero_slides<br/>banner e carrossel]
+    M --- L[locations<br/>loja física, depósito]
+    M --- U[users + memberships<br/>equipe]
+    M --- K[api_keys<br/>PDV / ERP]
+    C[channels<br/>balcão, online] --- MC[merchant_channels<br/>comissão]
+  end
+  subgraph CAT["Catálogo (catalog)"]
+    direction LR
+    PR[products] --> V[variants<br/>SKU] 
+    PR --> PH[product_photos]
+  end
+  subgraph EST["ESTOQUE (inventory): pode virar sistema separado"]
+    direction LR
+    AD[allocation_defaults<br/>% da loja por canal] --> B
+    AO[allocation_overrides<br/>exceção por SKU] --> B
+    B[stock_buckets<br/>SKU x lugar x canal<br/>on_hand e reserved] --> R[stock_reservations<br/>peças seguradas]
+    B --> MV[stock_movements<br/>livro-razão]
+  end
+  subgraph VEN["Vendas (orders)"]
+    direction LR
+    CO[checkouts<br/>compra do cliente] --> O[orders<br/>um por loja] --> OI[order_items]
+    O --> OE[order_events]
+    O --> F[fulfillments]
+    O --> RR[return_requests]
+  end
+  subgraph PAG["Pagamentos (payments)"]
+    direction LR
+    PY[payments<br/>Pix manual ou Asaas] --> PS[payment_splits<br/>parte de cada loja] --> PO[payouts<br/>repasse]
+  end
+  subgraph SYS["Infraestrutura (system)"]
+    direction LR
+    OB[outbox_events<br/>avisos para outros sistemas]
+    AU[audit_log]
+  end
+  subgraph MSG["Mensagens (messaging)"]
+    direction LR
+    MK[marketing_contacts<br/>quem aceitou promoções] --- PC[promo_campaigns]
+    PC --> OM[outbound_messages<br/>compra e promoção]
+    FQ[faq_items<br/>perguntas frequentes]
+  end
+  CO -.->|"mensagem de compra"| OM
+  LOJAS --> CAT
+  V -->|"sku"| B
+  L -->|"lugar"| B
+  C -->|"canal"| B
+  OI -.->|"reserva e venda<br/>só por ID e service"| R
+  O --> PS
+  CO --> PY
+  EST ==>|"stock.changed"| OB
+  classDef est fill:#e6f3ec,stroke:#1b6b45,stroke-width:2px;
+  class B,R,MV,AD,AO est

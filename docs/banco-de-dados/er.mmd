@@ -1,0 +1,68 @@
+erDiagram
+  MERCHANTS ||--|| MERCHANT_PROFILES : "dados da loja"
+  MERCHANTS ||--o{ HERO_SLIDES : "imagens do topo da loja"
+  MERCHANTS ||--o{ LOCATIONS : "lugares com estoque"
+  MERCHANTS ||--o{ MEMBERSHIPS : "equipe"
+  USERS ||--o{ MEMBERSHIPS : ""
+  MERCHANTS ||--o{ API_KEYS : "integração PDV/ERP"
+  MERCHANTS ||--o{ MERCHANT_CHANNELS : "participa de"
+  CHANNELS ||--o{ MERCHANT_CHANNELS : "comissão"
+  MERCHANTS ||--o{ PRODUCTS : ""
+  PRODUCT_TYPES ||--o{ PRODUCTS : ""
+  PRODUCTS ||--o{ VARIANTS : "SKUs"
+  PRODUCTS ||--o{ PRODUCT_PHOTOS : ""
+  VARIANTS ||--o{ STOCK_BUCKETS : "um por lugar e canal"
+  LOCATIONS ||--o{ STOCK_BUCKETS : ""
+  CHANNELS ||--o{ STOCK_BUCKETS : "balcão ou online"
+  STOCK_BUCKETS ||--o{ STOCK_RESERVATIONS : "peças seguradas"
+  VARIANTS ||--o{ STOCK_MOVEMENTS : "livro-razão"
+  MERCHANTS ||--o{ ALLOCATION_DEFAULTS : "% padrão por canal"
+  VARIANTS ||--o{ ALLOCATION_OVERRIDES : "exceção por SKU"
+  CHECKOUTS ||--o{ ORDERS : "um pedido por loja"
+  MERCHANTS ||--o{ ORDERS : ""
+  ORDERS ||--o{ ORDER_ITEMS : ""
+  VARIANTS ||--o{ ORDER_ITEMS : ""
+  ORDERS ||--o{ ORDER_EVENTS : "linha do tempo"
+  ORDERS ||--o| FULFILLMENTS : "entrega"
+  ORDERS ||--o| RETURN_REQUESTS : "devolução"
+  CHECKOUTS ||--o{ PAYMENTS : ""
+  PAYMENTS ||--o{ PAYMENT_SPLITS : "parte de cada loja"
+  ORDERS ||--o{ PAYMENT_SPLITS : ""
+  PAYOUTS ||--o{ PAYMENT_SPLITS : "repasse"
+  MERCHANTS ||--o{ OUTBOX_EVENTS : "eventos para outros sistemas"
+  MERCHANTS {
+    int id PK
+    string slug UK
+    string doc "CPF ou CNPJ"
+  }
+  VARIANTS {
+    int id PK
+    int merchant_id FK
+    string sku UK
+    string barcode
+  }
+  STOCK_BUCKETS {
+    int variant_id FK
+    int location_id FK
+    int channel_id FK
+    int on_hand
+    int reserved
+  }
+  STOCK_MOVEMENTS {
+    int delta
+    string reason
+    string idempotency_key UK
+  }
+  ALLOCATION_DEFAULTS {
+    int merchant_id PK
+    int channel_id PK
+    string mode "percent fixed all none"
+    int percent_bp "3000 = 30%"
+    int safety_qty
+  }
+  ORDERS {
+    int merchant_id FK
+    int order_no UK
+    int platform_fee_cents
+    int merchant_net_cents
+  }

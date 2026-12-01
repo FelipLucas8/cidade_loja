@@ -1,0 +1,22 @@
+# segredos e dados locais: nunca vão para o GitHub
+.env
+/dados/
+*.db
+secret.key
+senha.txt
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Node
+node_modules/
+.next/
+frontend/.env.local
+
+# fotos enviadas durante testes locais
+backend/media/
+
+# gerados sozinhos pelo Next.js / TypeScript
+frontend/AGENTS.md
+frontend/tsconfig.tsbuildinfo

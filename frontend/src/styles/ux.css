@@ -1,0 +1,42 @@
+/* Experiência de uso: carregamento, transição entre páginas, animação de imagens.
+   Usado pela loja e pelo painel. Respeita quem prefere menos movimento. */
+
+/* transição suave entre páginas (navegadores com View Transitions) */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out .16s ease-in both; }
+::view-transition-new(root) { animation: vt-in .28s cubic-bezier(.2,.7,.2,1) .03s both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+::view-transition-group(site-head), ::view-transition-group(site-side) { animation-duration: 0s; }
+
+/* navegadores sem View Transitions: a página sai e entra com um fade curto */
+@supports not (view-transition-name: none) {
+  main { animation: page-in .32s cubic-bezier(.2,.7,.2,1) both; }
+  html.leaving main { opacity: .45; transition: opacity .2s ease-out; }
+}
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* barra de progresso no topo */
+#topbar { position: fixed; z-index: 9999; left: 0; top: 0; height: 3px; width: 100%; background: var(--accent, #111); transform: scaleX(0); transform-origin: left; opacity: 0; pointer-events: none; box-shadow: 0 0 8px var(--accent, #111); }
+#topbar.run { opacity: 1; transform: scaleX(.82); transition: transform 8s cubic-bezier(.1,.8,.2,1), opacity .15s; }
+#topbar.done { opacity: 0; transform: scaleX(1); transition: transform .2s ease-out, opacity .35s .15s; }
+
+/* botão ocupado: gira e não deixa enviar duas vezes */
+.is-busy { pointer-events: none; opacity: .85; cursor: progress; }
+.is-busy::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .55em; vertical-align: -.14em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* imagens: brilho enquanto carrega, aparecem com suavidade */
+img.is-loading { background: linear-gradient(100deg, #ececec 30%, #f7f7f7 50%, #ececec 70%); background-size: 220% 100%; animation: shimmer 1.2s linear infinite; }
+img.is-loaded { animation: img-in .45s ease-out both; }
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes img-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  main, html.leaving main { animation: none !important; transition: none !important; opacity: 1 !important; }
+  #topbar.run { transition: none; transform: scaleX(.6); }
+  img.is-loading, img.is-loaded { animation: none; }
+  .is-busy::before { animation-duration: 1.6s; }
+  html { scroll-behavior: auto !important; }
+}

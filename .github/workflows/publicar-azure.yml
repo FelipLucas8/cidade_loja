@@ -1,0 +1,57 @@
+# Publica a API e o site no Azure App Service. Roda SÓ quando você manda (aba Actions > Run workflow).
+# Antes: crie os dois App Services (veja docs/04-publicar-no-azure.md) e cadastre os segredos/variáveis no GitHub:
+#   Segredos:  AZURE_API_PUBLISH_PROFILE, AZURE_LOJA_PUBLISH_PROFILE   (baixados no portal: Get publish profile)
+#   Variáveis: AZURE_API_APP (nome do App Service da API), AZURE_LOJA_APP (nome do App Service do site),
+#              API_URL (ex.: https://dever-api.azurewebsites.net)  <- o site "grava" este endereço ao ser construído
+name: Publicar no Azure
+on:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r backend/requirements-dev.txt
+      - run: python -m pytest -q
+        working-directory: backend
+
+  api:
+    needs: testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Monta o pacote da API
+        run: |
+          mkdir pacote-api
+          cp -r backend/dever_api backend/migrations backend/alembic.ini backend/requirements.txt pacote-api/
+          cp infra/azure/startup.sh pacote-api/
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_API_APP }}
+          publish-profile: ${{ secrets.AZURE_API_PUBLISH_PROFILE }}
+          package: pacote-api
+
+  loja:
+    needs: testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Constrói o site
+        working-directory: frontend
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          npm ci
+          npm run build
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_LOJA_APP }}
+          publish-profile: ${{ secrets.AZURE_LOJA_PUBLISH_PROFILE }}
+          package: frontend/.next/standalone
